@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manager – ApnaLibrary</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+:root{--bg:#0d0f14;--surface:#14171f;--surface2:#1c2030;--border:#252a3a;--accent:#4f8ef7;--accent2:#f7c94f;--danger:#f74f6a;--success:#4ff7a0;--text:#e8ecf5;--muted:#6b7699;--radius:12px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+.header{display:flex;align-items:center;justify-content:space-between;padding:15px 30px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+.header h1{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--accent);}
+.btn-logout{background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px 16px;border-radius:8px;cursor:pointer;font-size:.82rem;transition:all .2s;}
+.btn-logout:hover{border-color:var(--danger);color:var(--danger);}
+.layout{display:flex;min-height:calc(100vh - 55px);}
+.sidebar{width:195px;background:var(--surface);border-right:1px solid var(--border);padding:18px 10px;display:flex;flex-direction:column;gap:3px;flex-shrink:0;}
+.nav-btn{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.87rem;cursor:pointer;text-align:left;width:100%;transition:all .18s;}
+.nav-btn:hover{background:var(--surface2);color:var(--text);}
+.nav-btn.active{background:rgba(79,142,247,.12);color:var(--accent);font-weight:500;}
+.main{flex:1;padding:26px 30px;overflow-y:auto;}
+.section{display:none;}
+.section.active{display:block;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.section-title{font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:700;margin-bottom:18px;color:var(--text);}
+.search-bar{margin-bottom:14px;}
+.search-bar input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:9px 14px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.87rem;outline:none;}
+.search-bar input:focus{border-color:var(--accent);}
+.search-bar input::placeholder{color:var(--muted);}
+.book-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+.tab-btn{padding:7px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.84rem;cursor:pointer;transition:all .18s;}
+.tab-btn:hover{background:var(--surface2);color:var(--text);}
+.tab-btn.active{background:rgba(79,142,247,.15);border-color:var(--accent);color:var(--accent);font-weight:500;}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px;margin-bottom:16px;}
+.subject-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .2s;position:relative;}
+.subject-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.subject-card h3{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:6px;}
+.subject-card p{font-size:.78rem;color:var(--muted);}
+.subject-card .card-badge{position:absolute;top:10px;right:10px;padding:2px 7px;border-radius:10px;font-size:.69rem;font-weight:600;}
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--surface2);}
+th{padding:11px 13px;text-align:left;font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+td{padding:11px 13px;font-size:.84rem;border-top:1px solid var(--border);vertical-align:middle;}
+tbody tr:hover{background:rgba(255,255,255,.02);}
+.empty-row td{text-align:center;color:var(--muted);padding:32px;font-style:italic;}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:.71rem;font-weight:500;}
+.badge-success{background:rgba(79,247,160,.15);color:var(--success);}
+.badge-danger{background:rgba(247,79,106,.15);color:var(--danger);}
+.badge-warn{background:rgba(247,201,79,.15);color:var(--accent2);}
+.badge-info{background:rgba(79,142,247,.15);color:var(--accent);}
+.btn-sm{padding:5px 11px;border-radius:6px;border:none;font-family:'DM Sans',sans-serif;font-size:.79rem;font-weight:500;cursor:pointer;transition:all .18s;margin-right:3px;}
+.btn-approve{background:rgba(79,247,160,.15);color:var(--success);}
+.btn-approve:hover{background:rgba(79,247,160,.28);}
+.btn-reject{background:rgba(247,79,106,.15);color:var(--danger);}
+.btn-reject:hover{background:rgba(247,79,106,.28);}
+.btn-delete{background:rgba(247,79,106,.1);color:var(--danger);}
+.btn-delete:hover{background:rgba(247,79,106,.22);}
+.btn-toggle{background:rgba(247,201,79,.1);color:var(--accent2);}
+.btn-toggle:hover{background:rgba(247,201,79,.22);}
+.btn-paid{background:rgba(79,247,160,.15);color:var(--success);border:1px solid var(--success);}
+.btn-paid:hover{background:rgba(79,247,160,.3);}
+.btn-primary{background:var(--accent);color:#fff;border:none;padding:9px 20px;border-radius:8px;font-family:'Syne',sans-serif;font-size:.86rem;font-weight:600;cursor:pointer;transition:opacity .2s;}
+.btn-primary:hover{opacity:.85;}
+.add-book-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.btn-new-book{background:rgba(79,142,247,.15);border:1px solid var(--accent);color:var(--accent);padding:8px 18px;border-radius:8px;font-family:'Syne',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-new-book:hover{background:rgba(79,142,247,.28);}
+.add-book-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;}
+.add-book-card h3{font-family:'Syne',sans-serif;font-size:.93rem;font-weight:600;margin-bottom:12px;color:var(--accent);}
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.form-grid input,.form-grid select{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;transition:border .2s;}
+.form-grid input:focus,.form-grid select:focus{border-color:var(--accent);}
+.form-grid input::placeholder{color:var(--muted);}
+.form-grid select option{background:var(--surface2);}
+.btn-add{grid-column:span 3;background:var(--accent);color:#fff;border:none;padding:9px;border-radius:8px;font-family:'Syne',sans-serif;font-size:.87rem;font-weight:600;cursor:pointer;}
+.btn-add:hover{opacity:.85;}
+.summary-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:22px;}
+.sum-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+.sum-card p{font-size:.73rem;color:var(--muted);margin-bottom:5px;}
+.sum-card h2{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:18px;}
+.chart-card h3{font-family:'Syne',sans-serif;font-size:.88rem;margin-bottom:14px;color:var(--muted);}
+.back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.81rem;cursor:pointer;margin-bottom:12px;transition:all .18s;}
+.back-btn:hover{color:var(--text);border-color:var(--accent);}
+/* CALENDAR */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.cal-nav{display:flex;align-items:center;gap:12px;}
+.cal-nav button{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:7px;cursor:pointer;font-size:.9rem;transition:all .2s;}
+.cal-nav button:hover{border-color:var(--accent);color:var(--accent);}
+.cal-nav h3{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;min-width:180px;text-align:center;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-day-name{text-align:center;font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;color:var(--muted);padding:8px 0;text-transform:uppercase;}
+.cal-day{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px;min-height:64px;font-size:.82rem;cursor:default;transition:background .15s;position:relative;}
+.cal-day.empty{background:transparent;border-color:transparent;}
+.cal-day.today{border-color:var(--accent);background:rgba(79,142,247,.07);}
+.cal-day.holiday{border-color:var(--danger);background:rgba(247,79,106,.08);}
+.cal-day .day-num{font-family:'Syne',sans-serif;font-weight:700;font-size:.88rem;margin-bottom:3px;}
+.cal-day.holiday .day-num{color:var(--danger);}
+.cal-day .holiday-label{font-size:.67rem;color:var(--danger);line-height:1.2;margin-top:2px;}
+.add-holiday-form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:20px;}
+.add-holiday-form h3{font-family:'Syne',sans-serif;font-size:.93rem;margin-bottom:12px;color:var(--accent2);}
+.holiday-form-row{display:flex;gap:10px;flex-wrap:wrap;}
+.holiday-form-row input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;flex:1;min-width:140px;}
+.holiday-form-row input:focus{border-color:var(--accent2);}
+.holiday-form-row input::placeholder{color:var(--muted);}
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;padding:11px 18px;border-radius:10px;font-size:.86rem;font-weight:500;z-index:9999;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.success{background:#1e4d35;border:1px solid var(--success);color:var(--success);}
+.toast.error{background:#4d1e2a;border:1px solid var(--danger);color:var(--danger);}
+.toast.info{background:#1a2e40;border:1px solid var(--accent);color:var(--accent);}
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;width:360px;max-width:90vw;}
+.modal h3{font-family:'Syne',sans-serif;margin-bottom:12px;font-size:.97rem;}
+.modal p{color:var(--muted);font-size:.85rem;margin-bottom:16px;line-height:1.5;}
+.modal textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:.85rem;resize:vertical;min-height:80px;outline:none;}
+.modal textarea:focus{border-color:var(--danger);}
+.modal-actions{display:flex;gap:10px;margin-top:14px;justify-content:flex-end;}
+.btn-cancel{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:7px 15px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-cancel:hover{color:var(--text);}
+.btn-confirm-reject{background:rgba(247,79,106,.2);border:1px solid var(--danger);color:var(--danger);padding:7px 15px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;}
+.btn-confirm-reject:hover{background:rgba(247,79,106,.35);}
+.btn-confirm-delete{background:rgba(247,79,106,.2);border:1px solid var(--danger);color:var(--danger);padding:7px 15px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;}
+.btn-confirm-delete:hover{background:rgba(247,79,106,.35);}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>📚 ApnaLibrary <span style="font-size:.7rem;color:var(--muted);font-weight:400;margin-left:6px">Manager</span></h1>
+  <button class="btn-logout" onclick="logout()">Logout</button>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+    <button class="nav-btn active" onclick="showSection('allbooks',this)">📚 Books</button>
+    <button class="nav-btn" onclick="showSection('requests',this)">📥 Requests</button>
+    <button class="nav-btn" onclick="showSection('borrowed',this)">📖 Borrowed</button>
+    <button class="nav-btn" onclick="showSection('history',this)">📜 History</button>
+    <button class="nav-btn" onclick="showSection('fines',this)">💰 Fines</button>
+    <button class="nav-btn" onclick="showSection('students',this)">👤 Students</button>
+    <button class="nav-btn" onclick="showSection('calendar',this)">📅 Calendar</button>
+    <button class="nav-btn" onclick="showSection('insights',this)">📊 Insights</button>
+  </nav>
+  <main class="main">
+
+    <!-- BOOKS -->
+    <div id="allbooks" class="section active">
+      <div class="add-book-header">
+        <div class="section-title" style="margin-bottom:0">Books</div>
+        <button class="btn-new-book" onclick="toggleAddForm()">➕ New Book</button>
+      </div>
+      <div class="add-book-card" id="addBookCard" style="display:none">
+        <h3>➕ Add New Book</h3>
+        <div class="form-grid">
+          <input id="nb_name" placeholder="Book Name *"/>
+          <input id="nb_author" placeholder="Author *"/>
+          <input id="nb_subject" placeholder="Subject *"/>
+          <input id="nb_qty" placeholder="Quantity *" type="number" min="1"/>
+          <select id="nb_access">
+            <option value="yes">Access: Yes (Borrowable)</option>
+            <option value="no">Access: No (Premium)</option>
+          </select>
+          <div style="display:flex;align-items:center;font-size:.76rem;color:var(--muted)">📌 ID & Shelf auto-generated</div>
+          <button class="btn-add" onclick="addBook()">Add Book</button>
+        </div>
+      </div>
+      <div class="book-tabs">
+        <button class="tab-btn active" onclick="switchBookTab('all',this)">All Books</button>
+        <button class="tab-btn" onclick="switchBookTab('subject',this)">By Subject</button>
+        <button class="tab-btn" onclick="switchBookTab('author',this)">By Author</button>
+        <button class="tab-btn" onclick="switchBookTab('shelf',this)">By Shelf</button>
+        <button class="tab-btn" onclick="switchBookTab('premium',this)">⭐ Premium</button>
+      </div>
+      <div class="search-bar"><input id="bookSearch" placeholder="🔍 Search books…" oninput="handleBookSearch()"/></div>
+
+      <!-- ALL BOOKS TAB -->
+      <div id="tab-all">
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Author</th><th>Subject</th><th>Shelf</th><th>Stock</th><th>Access</th><th>Action</th></tr></thead><tbody id="allBooksTable"></tbody></table></div>
+      </div>
+      <!-- SUBJECT TAB -->
+      <div id="tab-subject" style="display:none">
+        <div id="subjectCards" class="cards-grid"></div>
+        <div id="subjectBooksWrap" style="display:none">
+          <button class="back-btn" onclick="closeSubjectDrill()">← Back</button>
+          <div id="subjectBooksTitle" class="section-title" style="font-size:1rem;margin-bottom:10px"></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Author</th><th>Stock</th><th>Access</th><th>Action</th></tr></thead><tbody id="subjectBooksTable"></tbody></table></div>
+        </div>
+      </div>
+      <!-- AUTHOR TAB -->
+      <div id="tab-author" style="display:none">
+        <div id="authorCards" class="cards-grid"></div>
+        <div id="authorBooksWrap" style="display:none">
+          <button class="back-btn" onclick="closeAuthorDrill()">← Back</button>
+          <div id="authorBooksTitle" class="section-title" style="font-size:1rem;margin-bottom:10px"></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Subject</th><th>Stock</th><th>Access</th><th>Action</th></tr></thead><tbody id="authorBooksTable"></tbody></table></div>
+        </div>
+      </div>
+      <!-- SHELF TAB -->
+      <div id="tab-shelf" style="display:none">
+        <div id="shelfCards" class="cards-grid"></div>
+        <div id="shelfBooksWrap" style="display:none">
+          <button class="back-btn" onclick="closeShelfDrill()">← Back</button>
+          <div id="shelfBooksTitle" class="section-title" style="font-size:1rem;margin-bottom:10px"></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Author</th><th>Subject</th><th>Stock</th><th>Access</th><th>Action</th></tr></thead><tbody id="shelfBooksTable"></tbody></table></div>
+        </div>
+      </div>
+      <!-- PREMIUM TAB -->
+      <div id="tab-premium" style="display:none">
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Author</th><th>Subject</th><th>Stock</th><th>Action</th></tr></thead><tbody id="premiumTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- REQUESTS -->
+    <div id="requests" class="section">
+      <div class="section-title">Pending Requests</div>
+      <div class="search-bar"><input id="reqSearch" placeholder="🔍 Search…" oninput="filterTable('requestTable','reqSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>USN</th><th>Book</th><th>Type</th><th>Days</th><th>Date</th><th>Action</th></tr></thead><tbody id="requestTable"></tbody></table></div>
+    </div>
+
+    <!-- BORROWED -->
+    <div id="borrowed" class="section">
+      <div class="section-title">Currently Borrowed</div>
+      <div class="search-bar"><input id="borSearch" placeholder="🔍 Search…" oninput="filterTable('borrowedTable','borSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>USN</th><th>Book</th><th>Borrow Date</th><th>Due Date</th><th>Status</th></tr></thead><tbody id="borrowedTable"></tbody></table></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="history" class="section">
+      <div class="section-title">Return History</div>
+      <div class="search-bar"><input id="histSearch" placeholder="🔍 Search…" oninput="filterTable('historyTable','histSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>USN</th><th>Book</th><th>Borrow Date</th><th>Return Date</th><th>Fine</th></tr></thead><tbody id="historyTable"></tbody></table></div>
+    </div>
+
+    <!-- FINES -->
+    <div id="fines" class="section">
+      <div class="section-title">💰 Fines</div>
+      <div class="summary-cards">
+        <div class="sum-card"><p>Total Collected</p><h2 id="totalCollected" style="color:var(--success)">₹0</h2></div>
+        <div class="sum-card"><p>Unpaid Fines</p><h2 id="totalUnpaid" style="color:var(--danger)">₹0</h2></div>
+        <div class="sum-card"><p>Records</p><h2 id="totalFineCount" style="color:var(--accent)">0</h2></div>
+      </div>
+      <div class="book-tabs">
+        <button class="tab-btn active" onclick="switchFineTab('all',this)">All</button>
+        <button class="tab-btn" onclick="switchFineTab('unpaid',this)">Unpaid</button>
+        <button class="tab-btn" onclick="switchFineTab('paid',this)">Paid</button>
+      </div>
+      <div class="search-bar"><input id="fineSearch" placeholder="🔍 Search…" oninput="filterTable('finesTable','fineSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>USN</th><th>Book</th><th>Amount</th><th>Status</th><th>Created</th><th>Paid On</th><th>Action</th></tr></thead><tbody id="finesTable"></tbody></table></div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div id="students" class="section">
+      <div class="section-title">👤 All Students</div>
+      <div class="search-bar"><input id="stuSearch" placeholder="🔍 Search by USN, email, address…" oninput="filterTable('studentsTable','stuSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>USN</th><th>Email</th><th>Address</th><th>DOB</th><th>Borrows</th><th>Active</th><th>Total Fine</th><th>Unpaid</th></tr></thead><tbody id="studentsTable"></tbody></table></div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div id="calendar" class="section">
+      <div class="section-title">📅 Library Calendar</div>
+      <div class="add-holiday-form">
+        <h3>🏖️ Mark Holiday</h3>
+        <div class="holiday-form-row">
+          <input type="date" id="hol_date"/>
+          <input id="hol_reason" placeholder="Reason (e.g. National Holiday, Maintenance)"/>
+          <button class="btn-primary" onclick="addHoliday()">Mark Holiday</button>
+        </div>
+      </div>
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button onclick="changeMonth(-1)">◀</button>
+          <h3 id="calTitle"></h3>
+          <button onclick="changeMonth(1)">▶</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div style="margin-top:22px">
+        <div class="section-title" style="font-size:1rem;margin-bottom:12px">Holidays List</div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Reason</th><th>Action</th></tr></thead><tbody id="holidayList"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- INSIGHTS -->
+    <div id="insights" class="section">
+      <div class="section-title">📊 Insights</div>
+      <div class="chart-card"><h3>📅 Books Borrowed Per Day</h3><canvas id="borrowChart" height="95"></canvas></div>
+      <div class="chart-card"><h3>📚 Most Borrowed Books</h3><canvas id="popularChart" height="95"></canvas></div>
+      <div class="chart-card"><h3>🏆 Top 10 Most Active Students</h3><canvas id="topBorrowersChart" height="95"></canvas></div>
+      <div class="chart-card"><h3>💰 Fine Collected Per Month</h3><canvas id="fineChart" height="95"></canvas></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- REJECT MODAL -->
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal">
+    <h3>❌ Reject Request</h3>
+    <textarea id="rejectReason" placeholder="Enter reason…"></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeRejectModal()">Cancel</button>
+      <button class="btn-confirm-reject" onclick="confirmReject()">Reject</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE BOOK MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <h3>🗑️ Delete Book</h3>
+    <p id="deleteModalMsg">Are you sure you want to delete this book?<br><span style="color:var(--muted);font-size:.8rem">Borrow history will be preserved.</span></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn-confirm-delete" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let pendingRejectId=null, pendingDeleteId=null;
+let borrowChartI=null,popularChartI=null,topBorrowersChartI=null,fineChartI=null;
+let currentBookTab='all', currentFineTab='all', allFines=[];
+let calYear=new Date().getFullYear(), calMonth=new Date().getMonth();
+let holidays={};
+
+function toast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;setTimeout(()=>t.classList.remove('show'),3000);}
+function logout(){window.location.href='login.html';}
+
+function showSection(sec,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(sec).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(sec==='allbooks')  loadBookTab(currentBookTab);
+  if(sec==='requests')  fetchRequests();
+  if(sec==='borrowed')  fetchBorrowed();
+  if(sec==='history')   fetchHistory();
+  if(sec==='fines')     fetchFines();
+  if(sec==='students')  fetchStudents();
+  if(sec==='calendar')  { fetchHolidays().then(renderCalendar); }
+  if(sec==='insights')  fetchStats();
+}
+
+/* BOOK TABS */
+function switchBookTab(tab,btn){
+  currentBookTab=tab;
+  document.querySelectorAll('.book-tabs .tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  ['all','subject','author','shelf','premium'].forEach(t=>document.getElementById(`tab-${t}`).style.display=t===tab?'block':'none');
+  document.getElementById('bookSearch').value='';
+  loadBookTab(tab);
+}
+function loadBookTab(tab){
+  if(tab==='all')     fetchAllBooks();
+  if(tab==='subject') fetchSubjectCards();
+  if(tab==='author')  fetchAuthorCards();
+  if(tab==='shelf')   fetchShelfCards();
+  if(tab==='premium') fetchPremiumBooks();
+}
+function handleBookSearch(){
+  const q=document.getElementById('bookSearch').value.trim().toLowerCase();
+  if(currentBookTab==='all') filterTable('allBooksTable','bookSearch');
+  else if(currentBookTab==='subject') filterCards('subjectCards',q);
+  else if(currentBookTab==='author')  filterCards('authorCards',q);
+  else if(currentBookTab==='shelf')   filterCards('shelfCards',q);
+  else if(currentBookTab==='premium') filterTable('premiumTable','bookSearch');
+}
+function filterCards(id,q){document.querySelectorAll(`#${id} .subject-card`).forEach(c=>{c.style.display=c.textContent.toLowerCase().includes(q)?'':'none';});}
+function filterTable(tbodyId,inputId){const q=document.getElementById(inputId).value.toLowerCase();document.querySelectorAll(`#${tbodyId} tr`).forEach(row=>{row.style.display=row.textContent.toLowerCase().includes(q)?'':'none';});}
+
+/* ALL BOOKS */
+function fetchAllBooks(){
+  fetch('/books').then(r=>r.json()).then(data=>{
+    if(!data.length){document.getElementById('allBooksTable').innerHTML='<tr class="empty-row"><td colspan="8">No books.</td></tr>';return;}
+    document.getElementById('allBooksTable').innerHTML=data.map(b=>{
+      const stockBadge=b.no_of_books>0?`<span class="badge badge-success">${b.no_of_books}</span>`:`<span class="badge badge-danger">0</span>`;
+      const accessBadge=b.access==='yes'?`<span class="badge badge-success">Yes</span>`:`<span class="badge badge-warn">No</span>`;
+      return `<tr><td>${b.book_id}</td><td>${b.book_name}</td><td>${b.book_author}</td><td>${b.subject||'—'}</td><td>${b.library_place||'—'}</td><td>${stockBadge}</td><td>${accessBadge}</td>
+        <td><button class="btn-sm btn-toggle" onclick="toggleAccess('${b.book_id}')">Toggle</button><button class="btn-sm btn-delete" onclick="openDeleteModal('${b.book_id}','${b.book_name.replace(/'/g,"\\'")}')">Delete</button></td></tr>`;
+    }).join('');
+  });
+}
+
+/* SUBJECT CARDS */
+function fetchSubjectCards(){
+  fetch('/books/by-subject').then(r=>r.json()).then(data=>{
+    if(!data.length){document.getElementById('subjectCards').innerHTML='<p style="color:var(--muted)">No books.</p>';return;}
+    document.getElementById('subjectCards').innerHTML=data.map(s=>`
+      <div class="subject-card" onclick="drillSubject('${encodeURIComponent(s.subject)}','${s.subject}')">
+        <h3>${s.subject}</h3><p>${s.book_count} titles · ${s.total_copies||0} copies</p>
+        ${s.premium_count>0?`<span class="card-badge badge-warn">⭐${s.premium_count}</span>`:''}
+      </div>`).join('');
+  });
+}
+function drillSubject(enc,label){
+  fetch(`/books/subject/${enc}`).then(r=>r.json()).then(data=>{
+    document.getElementById('subjectCards').style.display='none';
+    document.getElementById('subjectBooksWrap').style.display='block';
+    document.getElementById('subjectBooksTitle').textContent=`📂 ${label}`;
+    renderBooksTable('subjectBooksTable',data,['id','name','author','stock','access','action']);
+  });
+}
+function closeSubjectDrill(){document.getElementById('subjectBooksWrap').style.display='none';document.getElementById('subjectCards').style.display='';}
+
+/* AUTHOR CARDS */
+function fetchAuthorCards(){
+  fetch('/books/by-author').then(r=>r.json()).then(data=>{
+    if(!data.length){document.getElementById('authorCards').innerHTML='<p style="color:var(--muted)">No books.</p>';return;}
+    document.getElementById('authorCards').innerHTML=data.map(a=>`
+      <div class="subject-card" onclick="drillAuthor('${encodeURIComponent(a.book_author)}','${a.book_author}')">
+        <h3>${a.book_author}</h3><p>${a.book_count} titles · ${a.total_copies||0} copies</p>
+      </div>`).join('');
+  });
+}
+function drillAuthor(enc,label){
+  fetch(`/books/author/${enc}`).then(r=>r.json()).then(data=>{
+    document.getElementById('authorCards').style.display='none';
+    document.getElementById('authorBooksWrap').style.display='block';
+    document.getElementById('authorBooksTitle').textContent=`✍️ ${label}`;
+    renderBooksTable('authorBooksTable',data,['id','name','subject','stock','access','action']);
+  });
+}
+function closeAuthorDrill(){document.getElementById('authorBooksWrap').style.display='none';document.getElementById('authorCards').style.display='';}
+
+/* SHELF CARDS */
+function fetchShelfCards(){
+  fetch('/books/by-shelf').then(r=>r.json()).then(data=>{
+    if(!data.length){document.getElementById('shelfCards').innerHTML='<p style="color:var(--muted)">No books.</p>';return;}
+    document.getElementById('shelfCards').innerHTML=data.map(s=>`
+      <div class="subject-card" onclick="drillShelf('${encodeURIComponent(s.library_place)}','${s.library_place}')">
+        <h3>🗄️ ${s.library_place}</h3><p>${s.book_count} titles · ${s.total_copies||0} copies</p>
+      </div>`).join('');
+  });
+}
+function drillShelf(enc,label){
+  fetch(`/books/shelf/${enc}`).then(r=>r.json()).then(data=>{
+    document.getElementById('shelfCards').style.display='none';
+    document.getElementById('shelfBooksWrap').style.display='block';
+    document.getElementById('shelfBooksTitle').textContent=`🗄️ ${label}`;
+    renderBooksTable('shelfBooksTable',data,['id','name','author','subject','stock','access','action']);
+  });
+}
+function closeShelfDrill(){document.getElementById('shelfBooksWrap').style.display='none';document.getElementById('shelfCards').style.display='';}
+
+/* PREMIUM */
+function fetchPremiumBooks(){
+  fetch('/books/premium').then(r=>r.json()).then(data=>{
+    if(!data.length){document.getElementById('premiumTable').innerHTML='<tr class="empty-row"><td colspan="5">No premium books.</td></tr>';return;}
+    renderBooksTable('premiumTable',data,['id','name','author','subject','stock','action']);
+  });
+}
+
+function renderBooksTable(tbodyId,data,cols){
+  if(!data.length){document.getElementById(tbodyId).innerHTML=`<tr class="empty-row"><td colspan="${cols.length}">No books.</td></tr>`;return;}
+  document.getElementById(tbodyId).innerHTML=data.map(b=>{
+    const stockBadge=b.no_of_books>0?`<span class="badge badge-success">${b.no_of_books}</span>`:`<span class="badge badge-danger">0</span>`;
+    const accessBadge=b.access==='yes'?`<span class="badge badge-success">Yes</span>`:`<span class="badge badge-warn">No</span>`;
+    let row='<tr>';
+    if(cols.includes('id'))      row+=`<td>${b.book_id}</td>`;
+    if(cols.includes('name'))    row+=`<td>${b.book_name}</td>`;
+    if(cols.includes('author'))  row+=`<td>${b.book_author}</td>`;
+    if(cols.includes('subject')) row+=`<td>${b.subject||'—'}</td>`;
+    if(cols.includes('stock'))   row+=`<td>${stockBadge}</td>`;
+    if(cols.includes('access'))  row+=`<td>${accessBadge}</td>`;
+    if(cols.includes('action'))  row+=`<td><button class="btn-sm btn-toggle" onclick="toggleAccess('${b.book_id}')">Toggle</button><button class="btn-sm btn-delete" onclick="openDeleteModal('${b.book_id}','${b.book_name.replace(/'/g,"\\'")}')">Delete</button></td>`;
+    return row+'</tr>';
+  }).join('');
+}
+
+/* ADD BOOK */
+function toggleAddForm(){const c=document.getElementById('addBookCard');c.style.display=c.style.display==='none'?'block':'none';}
+function addBook(){
+  const book_name=document.getElementById('nb_name').value.trim();
+  const book_author=document.getElementById('nb_author').value.trim();
+  const book_subject=document.getElementById('nb_subject').value.trim();
+  const no_of_books=document.getElementById('nb_qty').value.trim();
+  const access=document.getElementById('nb_access').value;
+  if(!book_name||!book_author||!book_subject||!no_of_books){toast('Fill all fields','error');return;}
+  fetch('/books/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book_name,book_author,book_subject,no_of_books,access})})
+    .then(r=>r.json()).then(d=>{
+      if(d.success){
+        toast(`Added! ID:${d.book_id} | ${d.library_place}`);
+        ['nb_name','nb_author','nb_subject','nb_qty'].forEach(id=>document.getElementById(id).value='');
+        document.getElementById('nb_access').value='yes';
+        document.getElementById('addBookCard').style.display='none';
+        loadBookTab(currentBookTab);
+      } else if(d.duplicate){
+        if(confirm(`"${book_name}" already exists! ID:${d.book_id} | Qty:${d.current_qty}\nIncrease by ${no_of_books}?`)){
+          fetch('/books/increase-qty',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book_id:d.book_id,qty:parseInt(no_of_books)})})
+            .then(r=>r.json()).then(d2=>{if(d2.success){toast('Qty updated!');loadBookTab(currentBookTab);}else toast(d2.message,'error');});
+        }
+      } else toast(d.message,'error');
+    });
+}
+function toggleAccess(book_id){
+  fetch('/books/toggle-access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book_id})})
+    .then(r=>r.json()).then(d=>{if(d.success){toast('Access toggled');loadBookTab(currentBookTab);}else toast(d.message,'error');});
+}
+
+/* DELETE MODAL */
+function openDeleteModal(id,name){
+  pendingDeleteId=id;
+  document.getElementById('deleteModalMsg').innerHTML=`Are you sure you want to delete <strong>"${name}"</strong>?<br><span style="color:var(--muted);font-size:.8rem">Borrow history will be preserved. This cannot be undone.</span>`;
+  document.getElementById('deleteModal').classList.add('show');
+}
+function closeDeleteModal(){pendingDeleteId=null;document.getElementById('deleteModal').classList.remove('show');}
+function confirmDelete(){
+  fetch(`/books/delete/${pendingDeleteId}`,{method:'DELETE'}).then(r=>r.json()).then(d=>{
+    closeDeleteModal();
+    if(d.success){toast('Book deleted');loadBookTab(currentBookTab);}
+    else toast(d.message,'error');
+  });
+}
+
+/* REQUESTS */
+function fetchRequests(){
+  fetch('/requests').then(r=>r.json()).then(data=>{
+    if(!data.length){document.getElementById('requestTable').innerHTML='<tr class="empty-row"><td colspan="6">No pending requests.</td></tr>';return;}
+    document.getElementById('requestTable').innerHTML=data.map(r=>`
+      <tr id="req-row-${r.request_id}">
+        <td>${r.usn}</td>
+        <td>${r.book_name} <span style="color:var(--muted);font-size:.73rem">(${r.book_id})</span></td>
+        <td>${r.request_type==='borrow'?'<span class="badge badge-warn">Borrow</span>':'<span class="badge badge-success">Return</span>'}</td>
+        <td>${r.days||'—'}</td>
+        <td>${new Date(r.request_date).toLocaleDateString()}</td>
+        <td><button class="btn-sm btn-approve" onclick="approve(${r.request_id})">✓ Approve</button>
+            <button class="btn-sm btn-reject" onclick="openRejectModal(${r.request_id})">✗ Reject</button></td>
+      </tr>`).join('');
+  });
+}
+function approve(id){
+  fetch('/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+    .then(r=>r.json()).then(d=>{
+      if(d.success){toast('Approved!');const row=document.getElementById(`req-row-${id}`);if(row)row.remove();checkEmpty('requestTable',6);}
+      else toast(d.message||'Error','error');
+    });
+}
+function openRejectModal(id){pendingRejectId=id;document.getElementById('rejectReason').value='';document.getElementById('rejectModal').classList.add('show');}
+function closeRejectModal(){pendingRejectId=null;document.getElementById('rejectModal').classList.remove('show');}
+function confirmReject(){
+  const reason=document.getElementById('rejectReason').value.trim();
+  if(!reason){toast('Enter a reason','error');return;}
+  fetch('/reject',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pendingRejectId,reason})})
+    .then(r=>r.json()).then(d=>{
+      if(d.success){toast('Rejected');closeRejectModal();const row=document.getElementById(`req-row-${pendingRejectId}`);if(row)row.remove();checkEmpty('requestTable',6);}
+      else toast(d.message||'Error','error');
+    });
+}
+function checkEmpty(id,cols){const tb=document.getElementById(id);if(tb&&tb.children.length===0)tb.innerHTML=`<tr class="empty-row"><td colspan="${cols}">No records.</td></tr>`;}
+
+/* BORROWED */
+function fetchBorrowed(){
+  fetch('/borrowed').then(r=>r.json()).then(data=>{
+    const active=data.filter(b=>!b.return_date);
+    if(!active.length){document.getElementById('borrowedTable').innerHTML='<tr class="empty-row"><td colspan="5">No books borrowed.</td></tr>';return;}
+    document.getElementById('borrowedTable').innerHTML=active.map(b=>{
+      const due=new Date(b.due_date),now=new Date(),overdue=due<now;
+      const daysOverdue=overdue?Math.ceil((now-due)/(1000*60*60*24)):0;
+      const status=overdue?`<span class="badge badge-danger">⚠ ${daysOverdue}d overdue</span>`:`<span class="badge badge-success">On time</span>`;
+      return `<tr><td>${b.usn}</td><td>${b.book_name}</td><td>${new Date(b.borrow_date).toLocaleDateString()}</td><td>${due.toLocaleDateString()}</td><td>${status}</td></tr>`;
+    }).join('');
+  });
+}
+
+/* HISTORY */
+function fetchHistory(){
+  fetch('/borrowed').then(r=>r.json()).then(data=>{
+    const ret=data.filter(b=>b.return_date);
+    if(!ret.length){document.getElementById('historyTable').innerHTML='<tr class="empty-row"><td colspan="5">No history.</td></tr>';return;}
+    document.getElementById('historyTable').innerHTML=ret.map(b=>`
+      <tr><td>${b.usn}</td><td>${b.book_name}</td><td>${new Date(b.borrow_date).toLocaleDateString()}</td>
+          <td>${new Date(b.return_date).toLocaleDateString()}</td>
+          <td>${b.fine>0?`<span style="color:var(--danger)">₹${b.fine}</span>`:'<span style="color:var(--success)">₹0</span>'}</td></tr>`).join('');
+  });
+}
+
+/* FINES */
+function fetchFines(){
+  fetch('/fines').then(r=>r.json()).then(data=>{
+    allFines=data;
+    const collected=data.filter(f=>f.status==='paid').reduce((s,f)=>s+f.fine_amount,0);
+    const unpaid=data.filter(f=>f.status==='unpaid').reduce((s,f)=>s+f.fine_amount,0);
+    document.getElementById('totalCollected').textContent=`₹${collected}`;
+    document.getElementById('totalUnpaid').textContent=`₹${unpaid}`;
+    document.getElementById('totalFineCount').textContent=data.length;
+    renderFinesTable(data);
+  });
+}
+function switchFineTab(tab,btn){
+  currentFineTab=tab;
+  document.querySelectorAll('#fines .book-tabs .tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderFinesTable(tab==='all'?allFines:allFines.filter(f=>f.status===tab));
+}
+function renderFinesTable(data){
+  if(!data.length){document.getElementById('finesTable').innerHTML='<tr class="empty-row"><td colspan="7">No fines.</td></tr>';return;}
+  document.getElementById('finesTable').innerHTML=data.map(f=>`
+    <tr><td>${f.usn}</td><td>${f.book_name||'—'}</td>
+        <td style="color:var(--danger);font-weight:600">₹${f.fine_amount}</td>
+        <td>${f.status==='paid'?'<span class="badge badge-success">Paid</span>':'<span class="badge badge-danger">Unpaid</span>'}</td>
+        <td>${new Date(f.created_at).toLocaleDateString()}</td>
+        <td>${f.paid_at?new Date(f.paid_at).toLocaleDateString():'—'}</td>
+        <td>${f.status==='unpaid'?`<button class="btn-sm btn-paid" onclick="markPaid(${f.fine_id})">✓ Mark Paid</button>`:'<span style="color:var(--muted);font-size:.78rem">✓ Cleared</span>'}</td>
+    </tr>`).join('');
+}
+function markPaid(fine_id){
+  fetch('/fines/mark-paid',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fine_id})})
+    .then(r=>r.json()).then(d=>{if(d.success){toast('Marked as paid!');fetchFines();}else toast(d.message,'error');});
+}
+
+/* STUDENTS */
+function fetchStudents(){
+  fetch('/students').then(r=>r.json()).then(data=>{
+    if(!data.length){document.getElementById('studentsTable').innerHTML='<tr class="empty-row"><td colspan="8">No students.</td></tr>';return;}
+    document.getElementById('studentsTable').innerHTML=data.map(s=>`
+      <tr>
+        <td><strong>${s.usn}</strong></td>
+        <td>${s.email||'<span style="color:var(--muted)">—</span>'}</td>
+        <td>${s.address||'—'}</td>
+        <td>${s.dob?new Date(s.dob).toLocaleDateString():'—'}</td>
+        <td>${s.total_borrows}</td>
+        <td>${s.active_borrows>0?`<span class="badge badge-warn">${s.active_borrows}</span>`:'0'}</td>
+        <td>${s.total_fines>0?`₹${s.total_fines}`:'₹0'}</td>
+        <td>${s.unpaid_fines>0?`<span style="color:var(--danger);font-weight:600">₹${s.unpaid_fines}</span>`:'<span style="color:var(--success)">₹0</span>'}</td>
+      </tr>`).join('');
+  });
+}
+
+/* CALENDAR */
+function fetchHolidays(){
+  return fetch('/holidays').then(r=>r.json()).then(data=>{
+    holidays={};
+    data.forEach(h=>{ holidays[h.holiday_date.split('T')[0]]={id:h.holiday_id,reason:h.reason}; });
+    renderHolidayList(data);
+  });
+}
+function renderHolidayList(data){
+  if(!data.length){document.getElementById('holidayList').innerHTML='<tr class="empty-row"><td colspan="3">No holidays marked.</td></tr>';return;}
+  document.getElementById('holidayList').innerHTML=data.map(h=>`
+    <tr><td>${new Date(h.holiday_date).toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric'})}</td>
+        <td>${h.reason}</td>
+        <td><button class="btn-sm btn-delete" onclick="deleteHoliday(${h.holiday_id})">Remove</button></td></tr>`).join('');
+}
+function addHoliday(){
+  const holiday_date=document.getElementById('hol_date').value;
+  const reason=document.getElementById('hol_reason').value.trim();
+  if(!holiday_date||!reason){toast('Date and reason required','error');return;}
+  fetch('/holidays/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({holiday_date,reason})})
+    .then(r=>r.json()).then(d=>{
+      if(d.success){toast('Holiday marked!');document.getElementById('hol_date').value='';document.getElementById('hol_reason').value='';fetchHolidays().then(renderCalendar);}
+      else toast(d.message,'error');
+    });
+}
+function deleteHoliday(id){
+  fetch(`/holidays/delete/${id}`,{method:'DELETE'}).then(r=>r.json()).then(d=>{
+    if(d.success){toast('Holiday removed');fetchHolidays().then(renderCalendar);}
+    else toast(d.message,'error');
+  });
+}
+function changeMonth(dir){
+  calMonth+=dir;
+  if(calMonth>11){calMonth=0;calYear++;}
+  if(calMonth<0){calMonth=11;calYear--;}
+  renderCalendar();
+}
+function renderCalendar(){
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calTitle').textContent=`${months[calMonth]} ${calYear}`;
+  const grid=document.getElementById('calGrid');
+  const today=new Date(); const todayStr=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html=dayNames.map(d=>`<div class="cal-day-name">${d}</div>`).join('');
+  for(let i=0;i<firstDay;i++) html+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday=dateStr===todayStr;
+    const hol=holidays[dateStr];
+    let cls='cal-day'+(isToday?' today':'')+(hol?' holiday':'');
+    html+=`<div class="${cls}"><div class="day-num">${d}</div>${hol?`<div class="holiday-label">🏖️ ${hol.reason}</div>`:''}</div>`;
+  }
+  grid.innerHTML=html;
+}
+
+/* INSIGHTS */
+function fetchStats(){
+  fetch('/stats').then(r=>r.json()).then(data=>{
+    [borrowChartI,popularChartI,topBorrowersChartI,fineChartI].forEach(c=>{if(c)c.destroy();});
+    borrowChartI=new Chart(document.getElementById('borrowChart'),{type:'line',data:{labels:data.borrowPerDay.map(d=>d.date),datasets:[{label:'Borrowed',data:data.borrowPerDay.map(d=>d.count),borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,.15)',tension:.4,fill:true}]},options:{plugins:{legend:{labels:{color:'#e8ecf5'}}},scales:{x:{ticks:{color:'#6b7699'},grid:{color:'#252a3a'}},y:{ticks:{color:'#6b7699'},grid:{color:'#252a3a'}}}}});
+    popularChartI=new Chart(document.getElementById('popularChart'),{type:'bar',data:{labels:data.mostBorrowed.map(d=>d.book_name),datasets:[{label:'Times',data:data.mostBorrowed.map(d=>d.count),backgroundColor:'rgba(247,201,79,.7)',borderRadius:6}]},options:{plugins:{legend:{labels:{color:'#e8ecf5'}}},scales:{x:{ticks:{color:'#6b7699'},grid:{color:'#252a3a'}},y:{ticks:{color:'#6b7699'},grid:{color:'#252a3a'}}}}});
+    topBorrowersChartI=new Chart(document.getElementById('topBorrowersChart'),{type:'bar',data:{labels:data.topBorrowers.map(d=>d.usn),datasets:[{label:'Borrows',data:data.topBorrowers.map(d=>d.borrow_count),backgroundColor:'rgba(79,247,160,.6)',borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{labels:{color:'#e8ecf5'}}},scales:{x:{ticks:{color:'#6b7699'},grid:{color:'#252a3a'}},y:{ticks:{color:'#6b7699'},grid:{color:'#252a3a'}}}}});
+    fineChartI=new Chart(document.getElementById('fineChart'),{type:'bar',data:{labels:data.finesByMonth.map(d=>d.month),datasets:[{label:'₹ Collected',data:data.finesByMonth.map(d=>d.total),backgroundColor:'rgba(247,79,106,.6)',borderRadius:6}]},options:{plugins:{legend:{labels:{color:'#e8ecf5'}}},scales:{x:{ticks:{color:'#6b7699'},grid:{color:'#252a3a'}},y:{ticks:{color:'#6b7699'},grid:{color:'#252a3a'}}}}});
+  });
+}
+
+/* INIT */
+fetchAllBooks();
+</script>
+</body>
+</html>

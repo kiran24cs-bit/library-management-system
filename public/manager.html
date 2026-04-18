@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Manager – ApnaLibrary</title>
+<link rel="stylesheet" href="manager.css">
+<link rel="icon" href="managerlogo1.png">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+<body>
+<div class="header">
+  <h1>📚 ApnaLibrary <span style="font-size:.7rem;color:var(--muted);font-weight:400;margin-left:6px">Manager</span></h1>
+  <button class="btn-logout" onclick="logout()">Logout</button>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+    <button class="nav-btn active" onclick="showSection('allbooks',this)">📚 Books</button>
+    <button class="nav-btn" onclick="showSection('requests',this)">📥 Requests</button>
+    <button class="nav-btn" onclick="showSection('borrowed',this)">📖 Borrowed</button>
+    <button class="nav-btn" onclick="showSection('history',this)">📜 History</button>
+    <button class="nav-btn" onclick="showSection('fines',this)">💰 Fines</button>
+    <button class="nav-btn" onclick="showSection('students',this)">👤 Students</button>
+    <button class="nav-btn" onclick="showSection('calendar',this)">📅 Calendar</button>
+    <button class="nav-btn" onclick="showSection('insights',this)">📊 Insights</button>
+  </nav> 
+  <main class="main">
+
+    <!-- BOOKS -->
+    <div id="allbooks" class="section active">
+      <div class="add-book-header">
+        <div class="section-title" style="margin-bottom:0">Books</div>
+        <button class="btn-new-book" onclick="toggleAddForm()">➕ New Book</button>
+      </div>
+      <div class="add-book-card" id="addBookCard" style="display:none">
+        <h3>➕ Add New Book</h3>
+        <div class="form-grid">
+          <input id="nb_name" placeholder="Book Name *"/>
+          <input id="nb_author" placeholder="Author *"/>
+          <input id="nb_subject" placeholder="Subject *"/>
+          <input id="nb_qty" placeholder="Quantity *" type="number" min="1"/>
+          <select id="nb_access">
+            <option value="yes">Access: Yes (Borrowable)</option>
+            <option value="no">Access: No (Premium)</option>
+          </select>
+          <div style="display:flex;align-items:center;font-size:.76rem;color:var(--muted)">📌 ID & Shelf auto-generated</div>
+          <button class="btn-add" onclick="addBook()">Add Book</button>
+        </div>
+      </div>
+      <div class="book-tabs">
+        <button class="tab-btn active" onclick="switchBookTab('all',this)">All Books</button>
+        <button class="tab-btn" onclick="switchBookTab('subject',this)">By Subject</button>
+        <button class="tab-btn" onclick="switchBookTab('author',this)">By Author</button>
+        <button class="tab-btn" onclick="switchBookTab('shelf',this)">By Shelf</button>
+        <button class="tab-btn" onclick="switchBookTab('premium',this)">⭐ Premium</button>
+      </div>
+      <div class="search-bar"><input id="bookSearch" placeholder="🔍 Search books…" oninput="handleBookSearch()"/></div>
+
+      <!-- ALL BOOKS TAB -->
+      <div id="tab-all">
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Author</th><th>Subject</th><th>Shelf</th><th>Stock</th><th>Access</th><th>Action</th></tr></thead><tbody id="allBooksTable"></tbody></table></div>
+      </div>
+      <!-- SUBJECT TAB -->
+      <div id="tab-subject" style="display:none">
+        <div id="subjectCards" class="cards-grid"></div>
+        <div id="subjectBooksWrap" style="display:none">
+          <button class="back-btn" onclick="closeSubjectDrill()">← Back</button>
+          <div id="subjectBooksTitle" class="section-title" style="font-size:1rem;margin-bottom:10px"></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Author</th><th>Stock</th><th>Access</th><th>Action</th></tr></thead><tbody id="subjectBooksTable"></tbody></table></div>
+        </div>
+      </div>
+      <!-- AUTHOR TAB -->
+      <div id="tab-author" style="display:none">
+        <div id="authorCards" class="cards-grid"></div>
+        <div id="authorBooksWrap" style="display:none">
+          <button class="back-btn" onclick="closeAuthorDrill()">← Back</button>
+          <div id="authorBooksTitle" class="section-title" style="font-size:1rem;margin-bottom:10px"></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Subject</th><th>Stock</th><th>Access</th><th>Action</th></tr></thead><tbody id="authorBooksTable"></tbody></table></div>
+        </div>
+      </div>
+      <!-- SHELF TAB -->
+      <div id="tab-shelf" style="display:none">
+        <div id="shelfCards" class="cards-grid"></div>
+        <div id="shelfBooksWrap" style="display:none">
+          <button class="back-btn" onclick="closeShelfDrill()">← Back</button>
+          <div id="shelfBooksTitle" class="section-title" style="font-size:1rem;margin-bottom:10px"></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Author</th><th>Subject</th><th>Stock</th><th>Access</th><th>Action</th></tr></thead><tbody id="shelfBooksTable"></tbody></table></div>
+        </div>
+      </div>
+      <!-- PREMIUM TAB -->
+      <div id="tab-premium" style="display:none">
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Author</th><th>Subject</th><th>Stock</th><th>Action</th></tr></thead><tbody id="premiumTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- REQUESTS -->
+    <div id="requests" class="section">
+      <div class="section-title">Pending Requests</div>
+      <div class="search-bar"><input id="reqSearch" placeholder="🔍 Search…" oninput="filterTable('requestTable','reqSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>USN</th><th>Book</th><th>Type</th><th>Days</th><th>Date</th><th>Action</th></tr></thead><tbody id="requestTable"></tbody></table></div>
+    </div>
+
+    <!-- BORROWED -->
+    <div id="borrowed" class="section">
+      <div class="section-title">Currently Borrowed</div>
+      <div class="search-bar"><input id="borSearch" placeholder="🔍 Search…" oninput="filterTable('borrowedTable','borSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>USN</th><th>Book</th><th>Borrow Date</th><th>Due Date</th><th>Status</th><th>Live Fine</th></tr></thead><tbody id="borrowedTable"></tbody></table></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="history" class="section">
+      <div class="section-title">Return History</div>
+      <div class="search-bar"><input id="histSearch" placeholder="🔍 Search…" oninput="filterTable('historyTable','histSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>USN</th><th>Book</th><th>Borrow Date</th><th>Return Date</th><th>Fine</th></tr></thead><tbody id="historyTable"></tbody></table></div>
+    </div>
+
+    <!-- FINES -->
+    <div id="fines" class="section">
+      <div class="section-title">💰 Fines</div>
+      <div class="summary-cards">
+        <div class="sum-card"><p>Total Collected</p><h2 id="totalCollected" style="color:var(--success)">₹0</h2></div>
+        <div class="sum-card"><p>Unpaid Fines</p><h2 id="totalUnpaid" style="color:var(--danger)">₹0</h2></div>
+        <div class="sum-card"><p>Records</p><h2 id="totalFineCount" style="color:var(--accent)">0</h2></div>
+      </div>
+      <div class="book-tabs">
+        <button class="tab-btn active" onclick="switchFineTab('all',this)">All</button>
+        <button class="tab-btn" onclick="switchFineTab('unpaid',this)">Unpaid</button>
+        <button class="tab-btn" onclick="switchFineTab('paid',this)">Paid</button>
+      </div>
+      <div class="search-bar"><input id="fineSearch" placeholder="🔍 Search…" oninput="filterTable('finesTable','fineSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>USN</th><th>Book</th><th>Amount</th><th>Status</th><th>Created</th><th>Paid On</th><th>Action</th></tr></thead><tbody id="finesTable"></tbody></table></div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div id="students" class="section">
+      <div class="section-title">👤 All Students</div>
+      <div class="search-bar"><input id="stuSearch" placeholder="🔍 Search by USN, email, address…" oninput="filterTable('studentsTable','stuSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>USN</th><th>Email</th><th>Address</th><th>DOB</th><th>Borrows</th><th>Active</th><th>Total Fine</th><th>Unpaid</th></tr></thead><tbody id="studentsTable"></tbody></table></div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div id="calendar" class="section">
+      <div class="section-title">📅 Library Calendar</div>
+      <div class="add-holiday-form">
+        <h3>🏖️ Mark Holiday</h3>
+        <div class="holiday-form-row">
+          <input type="date" id="hol_date"/>
+          <input id="hol_reason" placeholder="Reason (e.g. National Holiday, Maintenance)"/>
+          <button class="btn-primary" onclick="addHoliday()">Mark Holiday</button>
+        </div>
+      </div>
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button onclick="changeMonth(-1)">◀</button>
+          <h3 id="calTitle"></h3>
+          <button onclick="changeMonth(1)">▶</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div style="margin-top:22px">
+        <div class="section-title" style="font-size:1rem;margin-bottom:12px">Holidays List</div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Reason</th><th>Action</th></tr></thead><tbody id="holidayList"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- INSIGHTS -->
+    <div id="insights" class="section">
+      <div class="section-title">📊 Insights</div>
+      <div class="chart-card"><h3>📅 Books Borrowed Per Day</h3><canvas id="borrowChart" height="95"></canvas></div>
+      <div class="chart-card"><h3>📚 Most Borrowed Books</h3><canvas id="popularChart" height="95"></canvas></div>
+      <div class="chart-card"><h3>🏆 Top 10 Most Active Students</h3><canvas id="topBorrowersChart" height="95"></canvas></div>
+      <div class="chart-card"><h3>💰 Fine Collected Per Month</h3><canvas id="fineChart" height="95"></canvas></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- REJECT MODAL -->
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal">
+    <h3>❌ Reject Request</h3>
+    <textarea id="rejectReason" placeholder="Enter reason…"></textarea>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeRejectModal()">Cancel</button>
+      <button class="btn-confirm-reject" onclick="confirmReject()">Reject</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE BOOK MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <h3>🗑️ Delete Book</h3>
+    <p id="deleteModalMsg">Are you sure you want to delete this book?<br><span style="color:var(--muted);font-size:.8rem">Borrow history will be preserved.</span></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn-confirm-delete" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="manager.js"></script>
+</body>
+</html>

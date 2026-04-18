@@ -1,0 +1,275 @@
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins', sans-serif;
+}
+
+/* ================= BACKGROUND ================= */
+body{
+    height:100vh;
+    background: linear-gradient(270deg, #0f2027, #203a43, #2c5364);
+    background-size:600% 600%;
+    animation:bgMove 12s ease infinite;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+@keyframes bgMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+/* ================= CONTAINERS ================= */
+.login-container{
+    width:350px;
+    padding:30px;
+    border-radius:20px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(15px);
+    box-shadow:0 0 30px rgba(0,0,0,0.5),0px 0px 15px #6e8884;
+    text-align:center;
+    animation:fadeIn 1s ease;
+}
+
+.container{
+    width:90%;
+    max-width:1100px;
+    padding:25px;
+    border-radius:20px;
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 40px rgba(0,0,0,0.5);
+    animation:fadeIn 1s ease;
+}
+
+/* ================= ANIMATION ================= */
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+/* ================= HEADINGS ================= */
+h2{
+    margin-bottom:20px;
+    letter-spacing:1px;
+}
+
+/* ================= INPUT ================= */
+input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border:none;
+    border-radius:8px;
+    outline:none;
+    background: rgba(255,255,255,0.1);
+    color:white;
+    transition:0.3s;
+}
+
+input:focus{
+    box-shadow:0 0 10px #00c6ff;
+}
+
+/* ================= BUTTON ================= */
+button{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background: linear-gradient(45deg,#00c6ff,#0072ff);
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+    margin-top:10px;
+}
+
+button:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 15px #00c6ff;
+}
+
+/* ================= ROLE SWITCH ================= */
+#stuman{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:20px;
+    padding:10px;
+    margin-bottom:20px;
+}
+
+#stuman input[type="radio"]{
+    display:none;
+}
+
+#stuman label{
+    position:relative;
+    padding:10px 25px;
+    border-radius:50px;
+    cursor:pointer;
+    font-size:14px;
+    letter-spacing:1px;
+    background: rgba(255,255,255,0.1);
+    color:white;
+    transition:0.4s;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,0.2);
+}
+
+/* glow background */
+#stuman label::before{
+    content:'';
+    position:absolute;
+    top:0;
+    left:-100%;
+    width:100%;
+    height:100%;
+    background: linear-gradient(120deg,#00c6ff,#0072ff);
+    transition:0.5s;
+    z-index:-1;
+}
+
+#stuman label:hover::before{
+    left:0;
+}
+
+/* active */
+#stuman input[type="radio"]:checked + label,
+#stuman label:has(input[type="radio"]:checked){
+    background: linear-gradient(45deg,#00c6ff,#0072ff);
+    box-shadow:0 0 15px #00c6ff;
+    transform:scale(1.1);
+}
+
+#stuman label:active{
+    transform:scale(0.95);
+}
+
+/* ================= SWITCH TEXT ================= */
+.switch-text{
+    margin-top:10px;
+    color:#00c6ff;
+    cursor:pointer;
+    font-size:14px;
+    transition:0.3s;
+}
+
+.switch-text:hover{
+    text-shadow:0 0 10px #00c6ff;
+}
+
+/* ================= ERROR ================= */
+#error{
+  text-align:center;
+  padding:10px 15px;
+  margin-top:15px;
+  border-radius:8px;
+  background: rgba(255, 0, 0, 0.2);
+  color:#ff3c3c;
+  font-weight:600;
+  opacity:0;
+  transform: translateY(-10px);
+  transition:0.3s;
+}
+
+#error.show{
+  opacity:1;
+  transform:translateY(0);
+  animation:shake 0.3s ease;
+}
+
+/* shake */
+@keyframes shake{
+    0%{transform:translateX(0);}
+    25%{transform:translateX(-5px);}
+    50%{transform:translateX(5px);}
+    75%{transform:translateX(-5px);}
+    100%{transform:translateX(0);}
+}
+
+/* ================= LOADER ================= */
+#loader{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background: rgba(0,0,0,0.7);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  opacity:0;
+  pointer-events:none;
+  transition:0.3s;
+  z-index:9999;
+}
+
+#loader.show{
+  opacity:1;
+  pointer-events:all;
+}
+
+#loader .spinner{
+  width:60px;
+  height:60px;
+  border:6px solid #f3f3f3;
+  border-top:6px solid #00c6ff;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+  margin-bottom:15px;
+}
+
+#loader p{
+  color:white;
+  font-size:18px;
+}
+
+/* spin */
+@keyframes spin{
+  0%{transform:rotate(0);}
+  100%{transform:rotate(360deg);}
+}
+
+/* ================= TABLE (for other pages) ================= */
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+thead{
+    background: rgba(0,0,0,0.6);
+}
+
+th, td{
+    padding:10px;
+    text-align:center;
+}
+
+tbody tr{
+    transition:0.3s;
+}
+
+tbody tr:hover{
+    background: rgba(255,255,255,0.1);
+    transform: scale(1.01);
+}
+
+/* ================= SCROLLBAR ================= */
+::-webkit-scrollbar{
+    width:8px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#00c6ff;
+    border-radius:10px;
+}

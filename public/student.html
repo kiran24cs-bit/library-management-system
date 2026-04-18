@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student – ApnaLibrary</title>
+<link rel="icon" href="studentlogo.jpg">
+<link rel="stylesheet" href="student.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+<body>
+<div class="header">
+  <h1>📚 PadleeeBhaii <span style="font-size:.7rem;color:var(--muted);font-weight:400;margin-left:6px;" id="usnLabel"></span></h1>
+  <button class="btn-logout" onclick="logout()">Logout</button>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+    <button class="nav-btn active" onclick="showSection('books',this)">📚 Books</button>
+    <button class="nav-btn" onclick="showSection('mybooks',this)">📖 My Books</button>
+    <button class="nav-btn" onclick="showSection('finehistory',this)">💰 My Fines</button>
+    <button class="nav-btn" onclick="showSection('history',this)">📜 History</button>
+    <button class="nav-btn" onclick="showSection('calendar',this)">📅 Calendar</button>
+    <button class="nav-btn" onclick="showSection('profile',this)">👤 Profile</button>
+    <button class="nav-btn" onclick="showSection('graph',this)">📊 Insights</button>
+  </nav>
+  <main class="main">
+
+    <!-- BOOKS -->
+    <div id="books" class="section active">
+      <div class="section-title">All Books</div>
+      <div id="unpaidsWarning"></div>
+      <div class="book-tabs">
+        <button class="tab-btn active" onclick="switchBookTab('all',this)">All Books</button>
+        <button class="tab-btn" onclick="switchBookTab('subject',this)">By Subject</button>
+        <button class="tab-btn" onclick="switchBookTab('author',this)">By Author</button>
+        <button class="tab-btn" onclick="switchBookTab('shelf',this)">By Shelf</button>
+        <button class="tab-btn" onclick="switchBookTab('premium',this)">⭐ Premium</button>
+      </div>
+      <div class="search-bar"><input id="bookSearch" placeholder="🔍 Search books by name, author, subject…" oninput="handleBookSearch()"/></div>
+
+      <!-- ALL -->
+      <div id="tab-all">
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Author</th><th>Subject</th><th>Shelf</th><th>Available</th><th>Action</th></tr></thead><tbody id="allBooksTable"></tbody></table></div>
+      </div>
+      <!-- SUBJECT -->
+      <div id="tab-subject" style="display:none">
+        <div id="subjectCards" class="cards-grid"></div>
+        <div id="subjectBooksWrap" style="display:none">
+          <button class="back-btn" onclick="closeSubjectDrill()">← Back</button>
+          <div id="subjectBooksTitle" class="section-title" style="font-size:1rem;margin-bottom:10px"></div>
+          <div class="search-bar"><input id="subBookSearch" placeholder="🔍 Search…" oninput="filterTable('subjectBooksTable','subBookSearch')"/></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Author</th><th>Shelf</th><th>Available</th><th>Action</th></tr></thead><tbody id="subjectBooksTable"></tbody></table></div>
+        </div>
+      </div>
+      <!-- AUTHOR -->
+      <div id="tab-author" style="display:none">
+        <div id="authorCards" class="cards-grid"></div>
+        <div id="authorBooksWrap" style="display:none">
+          <button class="back-btn" onclick="closeAuthorDrill()">← Back</button>
+          <div id="authorBooksTitle" class="section-title" style="font-size:1rem;margin-bottom:10px"></div>
+          <div class="search-bar"><input id="authBookSearch" placeholder="🔍 Search…" oninput="filterTable('authorBooksTable','authBookSearch')"/></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Subject</th><th>Shelf</th><th>Available</th><th>Action</th></tr></thead><tbody id="authorBooksTable"></tbody></table></div>
+        </div>
+      </div>
+      <!-- SHELF -->
+      <div id="tab-shelf" style="display:none">
+        <div id="shelfCards" class="cards-grid"></div>
+        <div id="shelfBooksWrap" style="display:none">
+          <button class="back-btn" onclick="closeShelfDrill()">← Back</button>
+          <div id="shelfBooksTitle" class="section-title" style="font-size:1rem;margin-bottom:10px"></div>
+          <div class="search-bar"><input id="shelfBookSearch" placeholder="🔍 Search…" oninput="filterTable('shelfBooksTable','shelfBookSearch')"/></div>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Author</th><th>Subject</th><th>Available</th><th>Action</th></tr></thead><tbody id="shelfBooksTable"></tbody></table></div>
+        </div>
+      </div>
+      <!-- PREMIUM -->
+      <div id="tab-premium" style="display:none">
+        <p style="color:var(--muted);font-size:.83rem;margin-bottom:12px">⭐ Premium books are for reference only — borrowing not allowed.</p>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Author</th><th>Subject</th><th>Location</th></tr></thead><tbody id="premiumTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- MY BOOKS -->
+    <div id="mybooks" class="section">
+      <div class="section-title">My Books</div>
+      <div id="myFineBanner"></div>
+      <div class="search-bar"><input id="myBooksSearch" placeholder="🔍 Search…" oninput="filterTable('borrowedTable','myBooksSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>Book</th><th>Borrow Date</th><th>Due Date</th><th>Days Left</th><th>Fine</th><th>Action</th></tr></thead><tbody id="borrowedTable"></tbody></table></div>
+      <div class="section-title" style="margin-top:30px">Rejected Requests</div>
+      <div class="search-bar"><input id="rejSearch" placeholder="🔍 Search…" oninput="filterTable('rejectedTable','rejSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>Book</th><th>Book ID</th><th>Date</th><th>Reason</th><th>Action</th></tr></thead><tbody id="rejectedTable"></tbody></table></div>
+    </div>
+
+    <!-- MY FINES -->
+    <div id="finehistory" class="section">
+      <div class="section-title">💰 My Fines</div>
+      <div id="fineHistoryBanner"></div>
+      <div class="search-bar"><input id="fhSearch" placeholder="🔍 Search…" oninput="filterTable('fineHistoryTable','fhSearch')"/></div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Book</th><th>Amount</th><th>Status</th><th>Fine Date</th><th>Paid On</th><th>Action</th></tr></thead>
+        <tbody id="fineHistoryTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="history" class="section">
+      <div class="section-title">My Borrow History</div>
+      <div class="search-bar"><input id="histSearch" placeholder="🔍 Search…" oninput="filterTable('historyTable','histSearch')"/></div>
+      <div class="table-wrap"><table><thead><tr><th>Book</th><th>Borrow Date</th><th>Return Date</th><th>Days</th><th>Fine</th></tr></thead><tbody id="historyTable"></tbody></table></div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div id="calendar" class="section">
+      <div class="section-title">📅 My Calendar</div>
+      <div class="cal-legend">
+        <span><span class="dot" style="background:var(--danger)"></span> Holiday (Library Closed)</span>
+        <span><span class="dot" style="background:var(--accent2)"></span> Book Due Date</span>
+        <span><span class="dot" style="background:var(--accent)"></span> Today</span>
+      </div>
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button onclick="changeMonth(-1)">◀</button>
+          <h3 id="calTitle"></h3>
+          <button onclick="changeMonth(1)">▶</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="profile" class="section">
+      <div class="section-title">👤 My Profile</div>
+      <div class="profile-card">
+        <h3>Personal Information</h3>
+        <div class="profile-grid">
+          <div class="profile-field">
+            <label>USN</label>
+            <input id="prof_usn" disabled/>
+          </div>
+          <div class="profile-field">
+            <label>Date of Birth</label>
+            <input id="prof_dob" disabled/>
+          </div>
+          <div class="profile-field">
+            <label>Email</label>
+            <input id="prof_email" placeholder="your@email.com"/>
+          </div>
+          <div class="profile-field">
+            <label>Address</label>
+            <input id="prof_address" placeholder="Your address"/>
+          </div>
+        </div>
+        <br>
+        <button class="btn-save" onclick="saveProfile()">Save Changes</button>
+      </div>
+
+      <div class="profile-card">
+        <h3>Change Password</h3>
+        <div class="profile-grid">
+          <div class="profile-field">
+            <label>Current Password</label>
+            <input type="password" id="prof_old_pwd" placeholder="Current password"/>
+          </div>
+          <div class="profile-field">
+            <label>New Password</label>
+            <input type="password" id="prof_new_pwd" placeholder="New password"/>
+          </div>
+        </div>
+        <br>
+        <button class="btn-save" onclick="changePassword()">Change Password</button>
+      </div>
+    </div>
+
+    <!-- INSIGHTS -->
+    <div id="graph" class="section">
+      <div class="section-title">📊 Library Insights</div>
+      <div class="chart-card"><h3>Books Borrowed Per Day</h3><canvas id="borrowChart" height="120"></canvas></div>
+      <div class="chart-card"><h3>Most Borrowed Books</h3><canvas id="popularChart" height="120"></canvas></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- DAYS MODAL -->
+<div class="modal-overlay" id="daysModal">
+  <div class="modal">
+    <h3>📅 Borrow Duration</h3>
+    <p id="daysModalBook">How many days do you need?</p>
+    <input type="number" id="daysInput" min="1" max="30" placeholder="e.g. 7"/>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeDaysModal()">Cancel</button>
+      <button class="btn-confirm" onclick="confirmRequest()">Send Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR MODAL -->
+<div class="modal-overlay" id="qrModal">
+  <div class="qr-modal">
+    <h3>💳 Pay Fine</h3>
+    <p class="sub">Scan QR to pay your library fine</p>
+    <div class="fine-amount-display" id="qrFineAmount">₹0</div>
+    <div class="qr-img-wrap">
+      <img id="qrImg" src="qr.png" alt="Library QR Code"
+           onerror="this.onerror=null;this.src='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=ApnaLibrary+Fine+Payment'"/>
+    </div>
+    <p class="pay-to">Pay to: <strong>ApnaLibrary</strong></p>
+    <p class="qr-note">Use GPay, PhonePe, Paytm or any UPI app.<br>Show payment screenshot to the manager.</p>
+    <button class="btn-done" onclick="closeQrModal()">Done</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="student.js"></script>
+</body>
+</html>

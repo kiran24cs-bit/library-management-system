@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Login</title>
+<link rel="stylesheet" href="login.css">
+<link rel="icon" href="mainlogo.png">
+</head>
+
+<body>
+
+<div class="login-container">
+    <h2>Library Login</h2>
+
+    <div id="stuman">
+        <label>
+            <input type="radio" name="role" value="manager" checked>
+            Manager
+        </label>
+        <label>
+            <input type="radio" name="role" value="student">
+            Student
+        </label>
+    </div>
+
+    <!-- MANAGER FORM -->
+    <div id="manager-form">
+        <input type="text" id="managerId" placeholder="Manager ID"
+        onkeypress="handleEnter(event, ['managerId','managerPassword'], 0, loginManager)">
+
+        <input type="password" id="managerPassword" placeholder="Password"
+        onkeypress="handleEnter(event, ['managerId','managerPassword'], 1, loginManager)">
+
+        <button onclick="loginManager()">Login</button>
+    </div>
+
+    <!-- STUDENT FORM -->
+    <div id="student-form" style="display:none;">
+        <input type="text" id="studentUsn" placeholder="USN"
+        onkeypress="handleEnter(event, ['studentUsn','studentPassword'], 0, loginStudent)">
+
+        <input type="password" id="studentPassword" placeholder="Password"
+        onkeypress="handleEnter(event, ['studentUsn','studentPassword'], 1, loginStudent)">
+
+        <button onclick="loginStudent()">Login</button>
+
+        <p class="switch-text" onclick="showRegister()">New user? Register</p>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="register-form" style="display:none;">
+        <h3>Register</h3>
+
+        <input type="text" id="regUsn" placeholder="USN"
+        onkeypress="handleEnter(event, ['regUsn','regPassword','regAddress','regDob'], 0, registerStudent)">
+
+        <input type="password" id="regPassword" placeholder="Password"
+        onkeypress="handleEnter(event, ['regUsn','regPassword','regAddress','regDob'], 1, registerStudent)">
+
+        <input type="text" id="regAddress" placeholder="Home Address"
+        onkeypress="handleEnter(event, ['regUsn','regPassword','regAddress','regDob'], 2, registerStudent)">
+
+        <input type="date" id="regDob"
+        onkeypress="handleEnter(event, ['regUsn','regPassword','regAddress','regDob'], 3, registerStudent)">
+
+        <button onclick="registerStudent()">Register</button>
+        <button onclick="backToLogin()">Back</button>
+    </div>
+    <div id="error"></div>
+</div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="spinner"></div>
+  <p>Processing...</p>
+</div>
+<script src="login.js"></script>
+</body>
+</html>
