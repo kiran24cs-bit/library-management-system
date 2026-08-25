@@ -1,13 +1,16 @@
 const express = require('express');
 const mysql = require('mysql2');
 const bodyParser = require('body-parser');
-
+require("dotenv").config()
 const app = express();
 const port =3000;
+
 app.use(bodyParser.json());
 app.use(express.static('public'));
 
-const db = mysql.createConnection({ host:'localhost', user:'root', password:'kiraniskiran', database:'newlibrary_db', port:3306 });
+const db = mysql.createConnection(
+    { host:process.env.HOST, user:process.env.USER, password:process.env.PASSWORD, database:process.env.DATABASE, port:process.env.PORT}
+);
 db.connect(err => { if(err) console.error('DB error:',err); else console.log('DB connected'); });
 
 const FINE_PER_DAY = 5;
